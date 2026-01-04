@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Create Permission - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Permission</h1>
+    <a href="{{ url_for('admin_permissions_list') }}" class="btn btn-secondary">Back to Permissions</a>
+</div>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label for="role_id">Role *</label>
+        <select id="role_id" name="role_id" required>
+            <option value="">Select a role</option>
+            {% for role in roles %}
+            <option value="{{ role.id }}">{{ role.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="table_name">Table Name *</label>
+        <select id="table_name" name="table_name" required>
+            <option value="">Select a table</option>
+            {% for table in tables %}
+            <option value="{{ table }}">{{ table }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <fieldset>
+            <legend>Permissions</legend>
+            <label class="checkbox-label">
+                <input type="checkbox" id="can_read" name="can_read">
+                Read
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="can_create" name="can_create">
+                Create
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="can_update" name="can_update">
+                Update
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="can_delete" name="can_delete">
+                Delete
+            </label>
+        </fieldset>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Permission</button>
+        <a href="{{ url_for('admin_permissions_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+

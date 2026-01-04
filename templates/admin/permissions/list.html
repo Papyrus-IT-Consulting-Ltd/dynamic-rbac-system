@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Permissions - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Permissions</h1>
+    <a href="{{ url_for('admin_permissions_create') }}" class="btn btn-primary">Create Permission</a>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Role</th>
+            <th>Table</th>
+            <th>Read</th>
+            <th>Create</th>
+            <th>Update</th>
+            <th>Delete</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for permission in permissions %}
+        <tr>
+            <td>{{ permission.id }}</td>
+            <td>{{ permission.role.name }}</td>
+            <td>{{ permission.table_name }}</td>
+            <td>{{ '✓' if permission.can_read else '✗' }}</td>
+            <td>{{ '✓' if permission.can_create else '✗' }}</td>
+            <td>{{ '✓' if permission.can_update else '✗' }}</td>
+            <td>{{ '✓' if permission.can_delete else '✗' }}</td>
+            <td class="actions">
+                <a href="{{ url_for('admin_permissions_edit', permission_id=permission.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                <form method="POST" action="{{ url_for('admin_permissions_delete', permission_id=permission.id) }}" style="display: inline;" onsubmit="return confirmDelete('permission')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

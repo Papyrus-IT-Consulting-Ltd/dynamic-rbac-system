@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Create Policy - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Policy</h1>
+    <a href="{{ url_for('admin_policies_list') }}" class="btn btn-secondary">Back to Policies</a>
+</div>
+
+<form method="POST" class="form" id="policy-form">
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required>
+    </div>
+
+    <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="rule_type">Rule Type *</label>
+        <select id="rule_type" name="rule_type" required onchange="togglePolicyFields()">
+            <option value="">Select rule type</option>
+            <option value="ip">IP Address</option>
+            <option value="time">Time Window</option>
+            <option value="device">Device Type</option>
+        </select>
+    </div>
+
+    <!-- IP Policy Fields -->
+    <div id="ip-fields" class="policy-rule-fields" style="display: none;">
+        <div class="form-group">
+            <label for="ips">Allowed IPs/CIDRs *</label>
+            <textarea id="ips" name="ips" rows="4" placeholder="127.0.0.1, 192.168.1.0/24, 10.0.0.1"></textarea>
+            <small class="form-help">Enter IP addresses or CIDR ranges, separated by commas.</small>
+        </div>
+    </div>
+
+    <!-- Time Policy Fields -->
+    <div id="time-fields" class="policy-rule-fields" style="display: none;">
+        <div class="form-group">
+            <label for="start_time">Start Time *</label>
+            <input type="time" id="start_time" name="start_time">
+        </div>
+        <div class="form-group">
+            <label for="end_time">End Time *</label>
+            <input type="time" id="end_time" name="end_time">
+        </div>
+    </div>
+
+    <!-- Device Policy Fields -->
+    <div id="device-fields" class="policy-rule-fields" style="display: none;">
+        <div class="form-group">
+            <label>Device Type *</label>
+            <label class="radio-label">
+                <input type="radio" name="device" value="mobile">
+                Mobile
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="device" value="web">
+                Web
+            </label>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Policy</button>
+        <a href="{{ url_for('admin_policies_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+{% block scripts %}
+<script>
+function togglePolicyFields() {
+    const ruleType = document.getElementById('rule_type').value;
+    const fields = ['ip', 'time', 'device'];
+    
+    fields.forEach(type => {
+        const fieldDiv = document.getElementById(type + '-fields');
+        if (fieldDiv) {
+            fieldDiv.style.display = (ruleType === type) ? 'block' : 'none';
+        }
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}
+

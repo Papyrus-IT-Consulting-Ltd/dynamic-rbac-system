@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Create Role - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Role</h1>
+    <a href="{{ url_for('admin_roles_list') }}" class="btn btn-secondary">Back to Roles</a>
+</div>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required>
+    </div>
+
+    <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Role</button>
+        <a href="{{ url_for('admin_roles_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+

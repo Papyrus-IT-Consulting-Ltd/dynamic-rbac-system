@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{% if row %}Edit{% else %}Create{% endif %} Row - {{ table_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if row %}Edit{% else %}Create{% endif %} Row in {{ table_name }}</h1>
+    <a href="{{ url_for('db_table_view', table_name=table_name) }}" class="btn btn-secondary">Back to Table</a>
+</div>
+
+<form method="POST" class="form">
+    {% for col in columns %}
+    <div class="form-group">
+        <label for="{{ col.COLUMN_NAME }}">{{ col.COLUMN_NAME }}{% if col.IS_NULLABLE == 'NO' %} *{% endif %}</label>
+        
+        {% set input_type = col | input_type %}
+        {% if input_type == 'textarea' %}
+            <textarea id="{{ col.COLUMN_NAME }}" name="{{ col.COLUMN_NAME }}" {% if col.IS_NULLABLE == 'NO' and not row %}required{% endif %}>{{ row[col.COLUMN_NAME] if row else '' }}</textarea>
+        {% elif input_type == 'number' %}
+            <input type="number" id="{{ col.COLUMN_NAME }}" name="{{ col.COLUMN_NAME }}" value="{{ row[col.COLUMN_NAME] if row and row[col.COLUMN_NAME] is not none else '' }}" {% if col.IS_NULLABLE == 'NO' and not row %}required{% endif %}>
+        {% elif input_type == 'date' %}
+            <input type="date" id="{{ col.COLUMN_NAME }}" name="{{ col.COLUMN_NAME }}" value="{{ row[col.COLUMN_NAME] if row and row[col.COLUMN_NAME] else '' }}" {% if col.IS_NULLABLE == 'NO' and not row %}required{% endif %}>
+        {% elif input_type == 'datetime-local' %}
+            <input type="datetime-local" id="{{ col.COLUMN_NAME }}" name="{{ col.COLUMN_NAME }}" value="{{ row[col.COLUMN_NAME] if row and row[col.COLUMN_NAME] else '' }}" {% if col.IS_NULLABLE == 'NO' and not row %}required{% endif %}>
+        {% else %}
+            <input type="text" id="{{ col.COLUMN_NAME }}" name="{{ col.COLUMN_NAME }}" value="{{ row[col.COLUMN_NAME] if row and row[col.COLUMN_NAME] is not none else '' }}" {% if col.IS_NULLABLE == 'NO' and not row %}required{% endif %}>
+        {% endif %}
+        
+        <small class="form-help">
+            Type: {{ col.DATA_TYPE }}
+            {% if col.IS_NULLABLE == 'YES' %}(nullable){% endif %}
+        </small>
+    </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% if row %}Update{% else %}Create{% endif %} Row</button>
+        <a href="{{ url_for('db_table_view', table_name=table_name) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+

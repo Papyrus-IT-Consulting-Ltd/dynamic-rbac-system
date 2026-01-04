@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - RBAC System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Admin Panel</h1>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <h2>Users</h2>
+        <p>Manage system users, assign roles and policies.</p>
+        <a href="{{ url_for('admin_users_list') }}" class="btn btn-primary">Manage Users</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Roles</h2>
+        <p>Create and manage user roles.</p>
+        <a href="{{ url_for('admin_roles_list') }}" class="btn btn-primary">Manage Roles</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Permissions</h2>
+        <p>Configure table-level permissions for roles.</p>
+        <a href="{{ url_for('admin_permissions_list') }}" class="btn btn-primary">Manage Permissions</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Policies</h2>
+        <p>Create access policies (IP, time, device restrictions).</p>
+        <a href="{{ url_for('admin_policies_list') }}" class="btn btn-primary">Manage Policies</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Database Dashboard</h2>
+        <p>View and manage database tables.</p>
+        <a href="{{ url_for('db_dashboard') }}" class="btn btn-primary">Open Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+

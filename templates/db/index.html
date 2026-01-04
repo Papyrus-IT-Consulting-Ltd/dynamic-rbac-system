@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Database Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Database Dashboard</h1>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Table Name</th>
+            <th>Read</th>
+            <th>Create</th>
+            <th>Update</th>
+            <th>Delete</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if tables|length == 0 %}
+        <tr>
+            <td colspan="6" class="text-center">
+                <p class="text-muted">No tables available. You don't have read permission for any tables. Please contact an administrator to assign a role with appropriate permissions.</p>
+            </td>
+        </tr>
+        {% else %}
+        {% for table in tables %}
+        <tr>
+            <td><strong>{{ table }}</strong>{% if table not in safe_tables %} <span class="text-muted">(system)</span>{% endif %}</td>
+            <td>{{ '✓' if table_permissions[table]['read'] else '✗' }}</td>
+            <td>{{ '✓' if table_permissions[table]['create'] else '✗' }}</td>
+            <td>{{ '✓' if table_permissions[table]['update'] else '✗' }}</td>
+            <td>{{ '✓' if table_permissions[table]['delete'] else '✗' }}</td>
+            <td class="actions">
+                {% if table_permissions[table]['read'] %}
+                    <a href="{{ url_for('db_table_view', table_name=table) }}" class="btn btn-sm btn-primary">View</a>
+                    {% if table not in safe_tables %}
+                        <span class="text-muted" style="font-size: 0.85em;">(read-only)</span>
+                    {% endif %}
+                {% else %}
+                    <span class="text-muted">No read permission</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}
+

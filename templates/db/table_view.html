@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ table_name }} - Database Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Table: {{ table_name }}</h1>
+    <div>
+        {% if permissions.create and table_name in safe_tables %}
+        <a href="{{ url_for('db_table_create', table_name=table_name) }}" class="btn btn-primary">Add Row</a>
+        {% elif permissions.create %}
+        <span class="text-muted" title="This table is not available for data operations">Add Row (not available)</span>
+        {% endif %}
+        <a href="{{ url_for('db_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+{% if table_name not in safe_tables %}
+<div class="flash-message flash-error">
+    <strong>Note:</strong> This is a system table. Data operations (create, update, delete) are restricted to business tables only. You can view the data but cannot modify it.
+</div>
+{% endif %}
+
+{% if rows and rows|length > 0 %}
+<div class="table-info">
+    Showing {{ rows|length }} of {{ total_rows }} rows (Page {{ page }} of {{ total_pages }})
+</div>
+
+<div class="table-responsive">
+    <table class="data-table">
+        <thead>
+            <tr>
+                {% for key in rows[0].keys() %}
+                <th>{{ key }}</th>
+                {% endfor %}
+                {% if permissions.update or permissions.delete %}
+                <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                {% for key, value in row.items() %}
+                <td>{{ value if value is not none else '-' }}</td>
+                {% endfor %}
+                {% if permissions.update or permissions.delete %}
+                <td class="actions">
+                    {% if permissions.update and table_name in safe_tables %}
+                    <a href="{{ url_for('db_table_edit', table_name=table_name, pk_value=row[pk_column]) }}" class="btn btn-sm btn-secondary">Update</a>
+                    {% elif permissions.update %}
+                    <span class="text-muted" title="This table is not available for data operations">Update (not available)</span>
+                    {% endif %}
+                    {% if permissions.delete and table_name in safe_tables %}
+                    <form method="POST" action="{{ url_for('db_table_delete', table_name=table_name, pk_value=row[pk_column]) }}" style="display: inline;" onsubmit="return confirmDelete('row')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                    {% elif permissions.delete %}
+                    <span class="text-muted" title="This table is not available for data operations">Delete (not available)</span>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="{{ url_for('db_table_view', table_name=table_name, page=page-1) }}" class="btn btn-secondary">Previous</a>
+    {% endif %}
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+    <a href="{{ url_for('db_table_view', table_name=table_name, page=page+1) }}" class="btn btn-secondary">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <p>No rows found in this table.</p>
+    {% if permissions.create and table_name in safe_tables %}
+    <a href="{{ url_for('db_table_create', table_name=table_name) }}" class="btn btn-primary">Add First Row</a>
+    {% elif permissions.create %}
+    <p class="text-muted">This table is not available for data operations.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

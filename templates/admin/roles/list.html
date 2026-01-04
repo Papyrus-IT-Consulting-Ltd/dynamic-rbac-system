@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Roles - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Roles</h1>
+    <a href="{{ url_for('admin_roles_create') }}" class="btn btn-primary">Create Role</a>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for role in roles %}
+        <tr>
+            <td>{{ role.id }}</td>
+            <td>{{ role.name }}</td>
+            <td>{{ role.description or '-' }}</td>
+            <td class="actions">
+                <a href="{{ url_for('admin_roles_edit', role_id=role.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                <form method="POST" action="{{ url_for('admin_roles_delete', role_id=role.id) }}" style="display: inline;" onsubmit="return confirmDelete('role')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

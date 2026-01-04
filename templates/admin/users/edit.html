@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit User: {{ user.username }}</h1>
+    <a href="{{ url_for('admin_users_list') }}" class="btn btn-secondary">Back to Users</a>
+</div>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label for="username">Username *</label>
+        <input type="text" id="username" name="username" value="{{ user.username }}" required>
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" value="{{ user.email }}" required>
+    </div>
+
+    <div class="form-group">
+        <label for="password">New Password (leave blank to keep current)</label>
+        <input type="password" id="password" name="password">
+        <small class="form-help">Minimum 12 characters, must include uppercase, lowercase, digit, and special character.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="role_id">Role</label>
+        <select id="role_id" name="role_id">
+            <option value="">None</option>
+            {% for role in roles %}
+            <option value="{{ role.id }}" {% if user.role_id == role.id %}selected{% endif %}>{{ role.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="policy_ids">Policies</label>
+        <div class="multi-select-dropdown">
+            <div class="multi-select-display" id="policy_display" onclick="togglePolicyDropdown()">
+                <span class="selected-text">Select policies...</span>
+                <span class="dropdown-arrow">▼</span>
+            </div>
+            <div class="multi-select-options" id="policy_options" style="display: none;">
+                {% for policy in policies %}
+                <label class="multi-select-option">
+                    <input type="checkbox" name="policy_ids" value="{{ policy.id }}" {% if policy in user.policies %}checked{% endif %} onchange="updatePolicyDisplay()">
+                    <span>{{ policy.name }} ({{ policy.rule_type }})</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <small class="form-help">Click to select multiple policies. All selected policies must pass for access.</small>
+    </div>
+
+    <div class="form-group">
+        <label class="checkbox-label">
+            <input type="checkbox" id="is_admin" name="is_admin" {% if user.is_admin %}checked{% endif %}>
+            Administrator
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update User</button>
+        <a href="{{ url_for('admin_users_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
